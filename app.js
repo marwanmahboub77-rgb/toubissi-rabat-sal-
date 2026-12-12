@@ -1,7 +1,8 @@
 const map = L.map('map', { zoomControl: false }).setView([34.0050, -6.8350], 12);
-L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', {
     attribution: '© OpenStreetMap'
 }).addTo(map);
+
 
 // قاعدة بيانات جميع خطوط ألزا (الرباط - سلا - تمارة)
 const allAlsaLines = {
