@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>طوبيسي - جميع خطوط ألزا الرباط سلا تمارة</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+    <header>
+        <div class="brand">🚌 طوبيسي <span class="badge">ALSA الرباط-سلا-تمارة</span></div>
+        <button class="guide-btn" id="btnGuide">🧭 فين باغي تمشي؟</button>
+    </header>
+
+    <!-- شريط البحث السريع عن الخط أو الحي -->
+    <div class="search-bar">
+        <input type="text" id="lineSearch" placeholder="🔍 قلب برقم الخط (مثلاً L30، L21) أو السمية (سلا، تمارة، العرفان...)">
+    </div>
+
+    <!-- جميع خطوط ألزا -->
+    <div class="lines-bar" id="linesBar"></div>
+
+    <div id="map"></div>
+
+    <div class="bottom-sheet">
+        <div class="route-header">
+            <div class="route-title">
+                <h3 id="lineName">الخط L1: باب الأحد ⇄ حي الرياض</h3>
+                <div class="route-meta" id="lineMeta">الثمن: 5,5 دراهم • التوقيت: 06:00 - 22:30</div>
+            </div>
+            <div class="eta-pill" id="etaVal">4 دق</div>
+        </div>
+
+        <div class="stops-strip" id="stopsList"></div>
+
+        <div class="live-alert-box" id="alertText">📢 حركة السير عادية فهاد الخط.</div>
+
+        <div class="actions-grid">
+            <button class="btn-main" id="shareBtn">📍 أنا راكب دابا (شارك موقع الطوبيس)</button>
+            <button class="btn-help" id="btnOpenAlert">⚠️ بلغ على زحام / عامر</button>
+            <button class="btn-help" id="btnOpenHelp">🤝 مساعدة / مفقودات</button>
+        </div>
+    </div>
+
+    <!-- نافذة دليل الوجهات -->
+    <div class="modal" id="guideModal">
+        <div class="modal-card">
+            <h2>🧭 أهم الوجهات فـ الرباط، سلا وتمارة</h2>
+            <div class="modal-scroll">
+                <button class="dest-item" data-goto="L6">🏥 مستشفى ابن سينا / السويسي (شد L6 - 5,5 د)</button>
+                <button class="dest-item" data-goto="L1">🏢 حي الرياض / النخيل (شد L1 - 5,5 د)</button>
+                <button class="dest-item" data-goto="L30">🌊 الهرهورة / وسط تمارة (شد L30 - 6,5 د)</button>
+                <button class="dest-item" data-goto="L7">🌉 سلا تابريكت / باب لمريسة (شد L7 - 5,5 د)</button>
+                <button class="dest-item" data-goto="L21">✈️ مطار الرباط سلا / العيايدة (شد L21 - 5,5 د)</button>
+                <button class="dest-item" data-goto="L32">🎓 الحي الجامعي العرفان / تمارة (شد L32 - 6,5 د)</button>
+                <button class="dest-item" data-goto="L201">💻 تكنوبوليس سلا الجديدة (شد L201 - 5,5 د)</button>
+                <button class="dest-item" data-goto="L35">🏖️ الصخيرات / عين عتيق (شد L35 - 6,5 د)</button>
+            </div>
+            <button class="close-modal">إغلاق</button>
+        </div>
+    </div>
+
+    <!-- نافذة التبليغ السريع -->
+    <div class="modal" id="alertModal">
+        <div class="modal-card">
+            <h2>⚠️ ساعد الركاب بتنبيه سريع</h2>
+            <button class="dest-item alert-choice" data-msg="🔴 تنبيه راكب: الطوبيس عامر بزاف وما بقاتش بلاصة!">👥 الطوبيس عامر بزاف</button>
+            <button class="dest-item alert-choice" data-msg="🟢 تنبيه راكب: الطوبيس خاوي دابا وكاينين بلايص.">🟢 الطوبيس خاوي / كاينين بلايص</button>
+            <button class="dest-item alert-choice" data-msg="🟠 تنبيه راكب: كاين زحام وبلوكاج فـ الطريق.">🚦 زحام / بلوكاج فـ الطريق</button>
+            <button class="dest-item alert-choice" data-msg="👮 تنبيه راكب: كاين مراقب التذاكر (Contrôleur) فهاد الخط.">🎫 مراقب التذاكر (Contrôleur)</button>
+            <button class="close-modal">إلغاء</button>
+        </div>
+    </div>
+
+    <!-- نافذة المساعدة والمفقودات -->
+    <div class="modal" id="helpModal">
+        <div class="modal-card">
+            <h2>🤝 مساعدة الركاب والمفقودات</h2>
+            <input type="text" id="helpLineInput" placeholder="رقم الخط (مثلاً: L30 أو L21)">
+            <textarea id="helpMsgInput" rows="3" placeholder="كتب رسالتك هنا (شي حاجة نسيتيها أو سؤال)..."></textarea>
+            <button class="btn-main" id="btnPublishHelp" style="width:100%">نشر التنبيه للجميع 📢</button>
+            <button class="close-modal">إغلاق</button>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
